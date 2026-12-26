@@ -11,6 +11,7 @@ Rotas:
   GET  /cron/noite            → compromissos de amanhã (21h)
   GET  /cron/ideias           → filtro do banco de ideias (domingo, 20h)
   GET  /cron/linkedin         → rascunho do post do dia (8h) e post de amanhã escrito na véspera
+  GET  /cron/radar            → entrega o radar do dia (a cada 15 min, das 7h às 9h45)
   GET  /drill/resumo          → resumo SÓ DE LEITURA para o Drill (cabeçalho X-Drill-Secret)
   POST /webhook              → recebe as mensagens e os cliques nos botões
 """
@@ -34,7 +35,7 @@ from venire.ia.groq import Groq  # noqa: E402
 from venire.nucleo.respostas import (  # noqa: E402
     Dependencias, Resposta, processar_audio, processar_botao, processar_foto, processar_texto,
 )
-from venire.nucleo import automacoes, conteudo, drill  # noqa: E402
+from venire.nucleo import automacoes, conteudo, drill, radar  # noqa: E402
 from venire.servicos.notas import RepositorioNotas  # noqa: E402
 from venire.servicos.calendario import Calendario  # noqa: E402
 from venire.servicos.cambio import Cambio  # noqa: E402
@@ -233,6 +234,11 @@ def cron_ideias(request: Request, chave: str = ""):
 @app.get("/cron/linkedin")
 def cron_linkedin(request: Request, chave: str = ""):
     return _executar_cron(request, chave, conteudo.executar_linkedin)
+
+
+@app.get("/cron/radar")
+def cron_radar(request: Request, chave: str = ""):
+    return _executar_cron(request, chave, radar.executar)
 
 
 @app.get("/drill/resumo")

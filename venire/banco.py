@@ -5,7 +5,7 @@ from contextlib import contextmanager
 import psycopg
 
 from venire import envios, pendencias
-from venire.servicos import contas, gastos, ideias, receitas, tarefas
+from venire.servicos import contas, gastos, ideias, radar, receitas, tarefas
 
 _tabelas_prontas = False
 
@@ -25,6 +25,7 @@ def conectar(database_url: str):
             contas.criar_tabela(conexao)
             tarefas.criar_tabela(conexao)
             ideias.criar_tabela(conexao)
+            radar.criar_tabela(conexao)
             _tabelas_prontas = True
         yield conexao
         conexao.commit()

@@ -17,6 +17,7 @@ Plano completo: [docs/PLANO.md](docs/PLANO.md)
 - [x] Fase 8 — Rotina e contas: recorrentes, contas fixas e tarefas
 - [ ] Fase 9 — Orçamentos e alertas
 - [x] Fase 10 — Banco de ideias e conceitos: notas no Obsidian e posts no LinkedIn (código pronto; falta configurar)
+- [ ] Fase 11: Radar diário com botões (código pronto; falta configurar)
 
 ## Estrutura
 
@@ -36,6 +37,7 @@ venire/
 │   │   ├── interpretador.py  # uma chamada à IA: gasto, evento ou outro + campos extraídos
 │   │   ├── respostas.py      # decide o que fazer com cada mensagem (não depende do Telegram)
 │   │   ├── automacoes.py     # avisos e resumos agendados
+│   │   ├── radar.py          # entrega do radar diário e registro das escolhas
 │   │   └── conteudo.py       # filtro de ideias, notas do Obsidian e posts do LinkedIn
 │   └── servicos/
 │       ├── google.py         # login do robô no Google e erros explicados
@@ -45,6 +47,7 @@ venire/
 │       ├── contas.py         # contas fixas, vencimentos e "já paguei"
 │       ├── tarefas.py        # tarefas sem horário
 │       ├── ideias.py         # banco de ideias, calendário de posts e nota Markdown
+│       ├── radar.py          # arquivo do dia, tabelas e textos do radar
 │       ├── notas.py          # grava as notas no repositório do Obsidian (GitHub)
 │       ├── planilha.py       # cópia na Google Planilha (aba de gastos + aba Receitas)
 │       ├── eventos.py        # monta o compromisso e formata as respostas
@@ -192,6 +195,50 @@ No cron-job.org, crie mais 2 tarefas (fuso America/Sao_Paulo):
 | Venire – LinkedIn | `https://SEU-PROJETO.vercel.app/cron/linkedin?chave=SUA_SENHA` | Todo dia às 08:00 |
 
 Depois do deploy, abra de novo `/telegram/configurar?chave=SUA_SENHA` para /ideias, /filtrar e /linkedin entrarem no menu.
+
+## Radar diário (fase 11)
+
+Um agente externo pesquisa e escolhe os itens do dia e grava um arquivo no repositório privado das notas. O Venire entrega no Telegram, em uma mensagem só, e registra o que você escolheu. O assunto do radar vem no arquivo, então o mesmo código serve para cursos, eventos, notícias ou qualquer outra curadoria.
+
+| Arquivo (em `OBSIDIAN_REPO`) | Quem grava | O que é |
+|---|---|---|
+| `_radar/AAAA-MM-DD.json` | O agente | Até 15 itens do dia |
+| `_radar/escolhas/AAAA-MM-DD.json` | O Venire | `{"dia": ..., "escolhas": {"id-do-item": "quero"}}` (`quero`, `depois` ou `descartar`) |
+
+Formato do arquivo do dia (só `id` e `titulo` são obrigatórios; o `id` usa letras minúsculas, números e hífen, até 40 caracteres):
+
+```json
+{
+  "titulo": "📡 Radar de hoje",
+  "resumo": "2 novidades, 1 prazo nesta semana",
+  "itens": [
+    {
+      "id": "curso-sql-1",
+      "grupo": "Cursos",
+      "nota": 82,
+      "titulo": "Curso de SQL",
+      "origem": "Escola X",
+      "detalhes": "Online, grátis, inscrição até 12/01",
+      "a_favor": "Tem certificado",
+      "contra": "Só em inglês",
+      "link": "https://exemplo.com/sql"
+    }
+  ]
+}
+```
+
+- Toque em um item para ver os detalhes e escolher ✅ Quero, ⏳ Depois ou 🗑️ Descartar. Dá para mudar de ideia. `/radar` mostra o último.
+- Cada dia é entregue uma vez só. Se o arquivo não chegar até as 9h, vem um aviso.
+- A escolha é salva primeiro no banco. Se o GitHub estiver fora do ar, ela é enviada na próxima rodada.
+- Não há variável nova: usa `GITHUB_TOKEN` e `OBSIDIAN_REPO` da fase 10.
+
+No cron-job.org, crie mais 1 tarefa (fuso America/Sao_Paulo):
+
+| Título | URL | Agendamento |
+|---|---|---|
+| Venire – radar | `https://SEU-PROJETO.vercel.app/cron/radar?chave=SUA_SENHA` | Todo dia, às 7h, 8h e 9h, nos minutos 0, 15, 30 e 45 |
+
+Depois do deploy, abra de novo `/telegram/configurar?chave=SUA_SENHA` para o /radar entrar no menu.
 
 ## Rodar no seu computador
 

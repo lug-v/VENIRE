@@ -56,8 +56,15 @@ class RepositorioNotas:
         return {item["path"]: item["sha"] for item in resposta.json().get("tree", [])
                 if item.get("type") == "blob" and item["path"].startswith(prefixo) and item["path"].endswith(".md")}
 
-    def ler(self, caminho: str) -> str:
+    def ler_se_existir(self, caminho: str) -> str | None:
+        """Como `ler`, mas devolve None quando o arquivo não existe."""
         resposta = self._cliente.get(self._url(caminho), headers=self._cabecalho)
+        return None if resposta.status_code == 404 else self._texto(resposta)
+
+    def ler(self, caminho: str) -> str:
+        return self._texto(self._cliente.get(self._url(caminho), headers=self._cabecalho))
+
+    def _texto(self, resposta: httpx.Response) -> str:
         if resposta.status_code != 200:
             raise ErroNotas(self._explicar(resposta))
         return base64.b64decode(resposta.json().get("content", "")).decode("utf-8", errors="replace")

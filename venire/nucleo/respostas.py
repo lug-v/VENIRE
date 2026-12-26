@@ -14,7 +14,7 @@ from typing import Callable
 from venire import pendencias
 from venire.config import FUSO
 from venire.datas import data_do_evento, data_ja_passou, descrever, hoje, hora_atual
-from venire.nucleo import automacoes, conteudo
+from venire.nucleo import automacoes, conteudo, radar
 from venire.nucleo.interpretador import interpretar, interpretar_foto, prefixo_de_ideia
 from venire.servicos import contas, eventos, financas, gastos, ideias, receitas, tarefas
 from venire.servicos.eventos import Evento
@@ -48,6 +48,8 @@ AJUDA = (
     "• conceito: overfitting\n"
     "• nota: hoje entendi a diferença entre RAG e MCP\n"
     "Viram nota no Obsidian e post no LinkedIn. Veja com /ideias, /filtrar e /linkedin\n\n"
+    "📡 Radar\n"
+    "Os itens do dia, com botões para escolher: /radar\n\n"
     "🎙️ Áudio: fale do mesmo jeito que escreveria.\n"
     "📸 Foto: mande a nota fiscal, o comprovante do Pix ou um convite.\n\n"
     "⏰ Automático: aviso 1 hora antes de cada compromisso, resumo às 6h30 (clima, dólar, agenda, contas, tarefas e saldo), "
@@ -114,6 +116,8 @@ def processar_texto(texto: str, deps: Dependencias, nome: str = "", origem: str 
         return rodar_filtro(deps)
     if comando == "/linkedin":
         return mostrar_linkedin(deps)
+    if comando == "/radar":
+        return Resposta(*radar.mostrar(deps))
     if comando:
         return Resposta("Não conheço esse comando. Use /ajuda para ver o que eu sei fazer.")
     if not texto:
@@ -488,6 +492,9 @@ def processar_botao(dado: str, deps: Dependencias) -> Resposta:
     if acao in BOTOES_IDEIAS and resto:
         return botao_de_ideia(acao, resto, deps)
 
+    if acao in BOTOES_RADAR and resto:
+        return Resposta(*radar.clicar(deps, acao, resto))
+
     if acao == "dr" and resto:
         with deps.banco() as conexao:
             apagada = receitas.apagar(conexao, resto)
@@ -542,6 +549,7 @@ def processar_botao(dado: str, deps: Dependencias) -> Resposta:
     return Resposta("Botão desconhecido.")
 
 
+BOTOES_RADAR = {"rl", "rv", "rq", "rd", "rx"}
 BOTOES_IDEIAS = {"ix", "ti", "ir", "lp", "lr", "la", "ld", "lt", "lq"}
 
 

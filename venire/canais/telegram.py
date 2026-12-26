@@ -90,6 +90,7 @@ class Telegram:
             {"command": "ideias", "description": "Banco de ideias e conceitos"},
             {"command": "filtrar", "description": "Filtrar as ideias novas agora"},
             {"command": "linkedin", "description": "Próximos posts do LinkedIn"},
+            {"command": "radar", "description": "Último radar, com as suas escolhas"},
             {"command": "ajuda", "description": "Ver o que o Venire sabe fazer"},
         ])
         return self.chamar("getMe")
